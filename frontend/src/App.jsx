@@ -2,8 +2,8 @@
 import { useEffect, useState } from "react";
 import {
   ResponsiveContainer,
-  LineChart,
-  Line,
+  AreaChart,
+  Area,
   XAxis,
   YAxis,
   CartesianGrid,
@@ -43,6 +43,7 @@ function convertirSerie(datos) {
 function App() {
   const [tipoCambio, setTipoCambio] = useState(null);
   const [inflacion, setInflacion] = useState(null);
+  const [pbi, setPbi] = useState(null);
   const [gastos, setGastos] = useState([]);
 
   const [cargando, setCargando] = useState(true);
@@ -53,7 +54,7 @@ function App() {
   const [cargandoMef, setCargandoMef] = useState(false);
   const [errorMef, setErrorMef] = useState("");
 
-  // Consulta los servicios del BCRP.
+  // Consulta los tres servicios del BCRP.
   useEffect(() => {
     async function cargarDatos() {
       const fallos = [];
@@ -68,6 +69,11 @@ function App() {
           nombre: "Inflación",
           url: `${API}/api/bcrp/inflacion`,
           guardar: setInflacion,
+        },
+        {
+          nombre: "PBI",
+          url: `${API}/api/bcrp/pbi`,
+          guardar: setPbi,
         },
       ];
 
@@ -129,12 +135,15 @@ function App() {
   // Preparación de las series históricas.
   const datosTipoCambio = convertirSerie(tipoCambio);
   const datosInflacion = convertirSerie(inflacion);
+  const datosPbi = convertirSerie(pbi);
 
   const ultimoTipoCambio = datosTipoCambio.at(-1)?.valor;
   const ultimaInflacion = datosInflacion.at(-1)?.valor;
+  const ultimoPbi = datosPbi.at(-1)?.valor;
 
   const periodoTipoCambio = datosTipoCambio.at(-1)?.periodo;
   const periodoInflacion = datosInflacion.at(-1)?.periodo;
+  const periodoPbi = datosPbi.at(-1)?.periodo;
 
   // Calcula la variación entre los dos últimos periodos.
   const calcularVariacion = (serie) => {
@@ -163,10 +172,12 @@ function App() {
 
   const variacionTipoCambio = calcularVariacion(datosTipoCambio);
   const variacionInflacion = calcularVariacion(datosInflacion);
+  const variacionPbi = calcularVariacion(datosPbi);
 
   // Se muestran los últimos 24 periodos disponibles.
   const registrosGraficoTipoCambio = datosTipoCambio.slice(-24);
   const registrosGraficoInflacion = datosInflacion.slice(-24);
+  const registrosGraficoPbi = datosPbi.slice(-24);
 
   // Formato de números.
   const formatoNumero = (numero) =>
@@ -183,6 +194,20 @@ function App() {
       currency: "PEN",
       minimumFractionDigits: 2,
     });
+
+  // Configuración visual común de los gráficos.
+  const configuracionGrafico = {
+    margin: { top: 10, right: 10, left: 0, bottom: 5 },
+  };
+
+  const tooltipGrafico = {
+    contentStyle: {
+      borderRadius: "10px",
+      border: "1px solid #e1e8f0",
+      boxShadow: "0 5px 18px #17203315",
+      fontSize: "12px",
+    },
+  };
 
   return (
     <div className="app">
@@ -207,6 +232,9 @@ function App() {
           </a>
           <a className="nav-link" href="#inflacion">
             ◉ Inflación
+          </a>
+          <a className="nav-link" href="#pbi">
+            ▥ PBI
           </a>
           <a className="nav-link" href="#graficos">
             ▥ Estadísticas
@@ -268,6 +296,8 @@ function App() {
         </section>
 
         <section className="indicators">
+
+          {/* TIPO DE CAMBIO */}
           <article className="indicator-card" id="cambio">
             <div className="card-top">
               <span>Tipo de cambio</span>
@@ -284,6 +314,7 @@ function App() {
             </small>
           </article>
 
+          {/* INFLACIÓN */}
           <article className="indicator-card" id="inflacion">
             <div className="card-top">
               <span>Inflación</span>
@@ -300,6 +331,24 @@ function App() {
             </small>
           </article>
 
+          {/* PBI */}
+          <article className="indicator-card" id="pbi">
+            <div className="card-top">
+              <span>Producto Bruto Interno</span>
+              <span className="card-icon green">↗</span>
+            </div>
+
+            <h3>
+              {cargando ? "..." : formatoNumero(ultimoPbi)}
+            </h3>
+
+            <p>Valor de la serie consultada</p>
+            <small>
+              Último periodo: {periodoPbi || "Pendiente"}
+            </small>
+          </article>
+
+          {/* MEF */}
           <article className="indicator-card" id="mef">
             <div className="card-top">
               <span>Ejecución presupuestaria</span>
@@ -326,35 +375,41 @@ function App() {
         </section>
 
         <section className="charts-grid">
+
           {/* GRÁFICO TIPO DE CAMBIO */}
           <article className="chart-card">
             <h3>Evolución del tipo de cambio</h3>
             <p>Serie histórica del tipo de cambio (S/ por US$).</p>
 
             {registrosGraficoTipoCambio.length > 0 ? (
-              <ResponsiveContainer width="100%" height={280}>
-                <LineChart data={registrosGraficoTipoCambio}>
-                  <CartesianGrid strokeDasharray="3 3" />
-                  <XAxis
-                    dataKey="periodo"
-                    tick={{ fontSize: 10 }}
-                  />
-                  <YAxis
-                    domain={["auto", "auto"]}
-                    tick={{ fontSize: 11 }}
-                  />
-                  <Tooltip />
+              <ResponsiveContainer width="100%" height={300}>
+                <AreaChart
+                  data={registrosGraficoTipoCambio}
+                  margin={configuracionGrafico.margin}
+                >
+                  <defs>
+                    <linearGradient id="colorCambio" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stopColor="#2587ce" stopOpacity={0.35} />
+                      <stop offset="95%" stopColor="#2587ce" stopOpacity={0.02} />
+                    </linearGradient>
+                  </defs>
+
+                  <CartesianGrid strokeDasharray="3 3" stroke="#e9eef5" />
+                  <XAxis dataKey="periodo" tick={{ fontSize: 10 }} />
+                  <YAxis domain={["auto", "auto"]} tick={{ fontSize: 11 }} />
+                  <Tooltip {...tooltipGrafico} />
                   <Legend />
 
-                  <Line
+                  <Area
                     type="monotone"
                     dataKey="valor"
                     name="Tipo de cambio"
                     stroke="#2587ce"
                     strokeWidth={3}
-                    dot={false}
+                    fill="url(#colorCambio)"
+                    activeDot={{ r: 6, strokeWidth: 2 }}
                   />
-                </LineChart>
+                </AreaChart>
               </ResponsiveContainer>
             ) : (
               <p className="chart-empty">
@@ -363,39 +418,86 @@ function App() {
             )}
           </article>
 
-          {/* GRÁFICO SERIE DE INFLACIÓN */}
+          {/* GRÁFICO INFLACIÓN */}
           <article className="chart-card">
             <h3>Evolución de la serie de inflación</h3>
             <p>Serie histórica consultada en el BCRP.</p>
 
             {registrosGraficoInflacion.length > 0 ? (
-              <ResponsiveContainer width="100%" height={280}>
-                <LineChart data={registrosGraficoInflacion}>
-                  <CartesianGrid strokeDasharray="3 3" />
-                  <XAxis
-                    dataKey="periodo"
-                    tick={{ fontSize: 10 }}
-                  />
-                  <YAxis
-                    domain={["auto", "auto"]}
-                    tick={{ fontSize: 11 }}
-                  />
-                  <Tooltip />
+              <ResponsiveContainer width="100%" height={300}>
+                <AreaChart
+                  data={registrosGraficoInflacion}
+                  margin={configuracionGrafico.margin}
+                >
+                  <defs>
+                    <linearGradient id="colorInflacion" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stopColor="#8b62d9" stopOpacity={0.35} />
+                      <stop offset="95%" stopColor="#8b62d9" stopOpacity={0.02} />
+                    </linearGradient>
+                  </defs>
+
+                  <CartesianGrid strokeDasharray="3 3" stroke="#e9eef5" />
+                  <XAxis dataKey="periodo" tick={{ fontSize: 10 }} />
+                  <YAxis domain={["auto", "auto"]} tick={{ fontSize: 11 }} />
+                  <Tooltip {...tooltipGrafico} />
                   <Legend />
 
-                  <Line
+                  <Area
                     type="monotone"
                     dataKey="valor"
-                    name="Serie consultada"
+                    name="Inflación"
                     stroke="#8b62d9"
                     strokeWidth={3}
-                    dot={false}
+                    fill="url(#colorInflacion)"
+                    activeDot={{ r: 6, strokeWidth: 2 }}
                   />
-                </LineChart>
+                </AreaChart>
               </ResponsiveContainer>
             ) : (
               <p className="chart-empty">
                 No hay datos disponibles para el gráfico.
+              </p>
+            )}
+          </article>
+
+          {/* GRÁFICO PBI */}
+          <article className="chart-card pbi-chart">
+            <h3>Evolución del Producto Bruto Interno</h3>
+            <p>Serie histórica del PBI consultada en el BCRP.</p>
+
+            {registrosGraficoPbi.length > 0 ? (
+              <ResponsiveContainer width="100%" height={300}>
+                <AreaChart
+                  data={registrosGraficoPbi}
+                  margin={configuracionGrafico.margin}
+                >
+                  <defs>
+                    <linearGradient id="colorPbi" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stopColor="#159b79" stopOpacity={0.35} />
+                      <stop offset="95%" stopColor="#159b79" stopOpacity={0.02} />
+                    </linearGradient>
+                  </defs>
+
+                  <CartesianGrid strokeDasharray="3 3" stroke="#e9eef5" />
+                  <XAxis dataKey="periodo" tick={{ fontSize: 10 }} />
+                  <YAxis domain={["auto", "auto"]} tick={{ fontSize: 11 }} />
+                  <Tooltip {...tooltipGrafico} />
+                  <Legend />
+
+                  <Area
+                    type="monotone"
+                    dataKey="valor"
+                    name="PBI"
+                    stroke="#159b79"
+                    strokeWidth={3}
+                    fill="url(#colorPbi)"
+                    activeDot={{ r: 6, strokeWidth: 2 }}
+                  />
+                </AreaChart>
+              </ResponsiveContainer>
+            ) : (
+              <p className="chart-empty">
+                No hay datos disponibles para el gráfico del PBI.
               </p>
             )}
           </article>
@@ -413,6 +515,7 @@ function App() {
         </section>
 
         <section className="analysis-grid">
+
           {/* ANÁLISIS TIPO DE CAMBIO */}
           <article className="analysis-card">
             <span className="analysis-label">TIPO DE CAMBIO</span>
@@ -436,7 +539,7 @@ function App() {
             )}
           </article>
 
-          {/* ANÁLISIS SERIE DE INFLACIÓN */}
+          {/* ANÁLISIS INFLACIÓN */}
           <article className="analysis-card">
             <span className="analysis-label">
               SERIE DE INFLACIÓN CONSULTADA
@@ -460,6 +563,51 @@ function App() {
               </small>
             )}
           </article>
+
+          
+{/* ANÁLISIS PBI */}
+<article className="analysis-card">
+  <span className="analysis-label">
+    CRECIMIENTO INTERANUAL DEL PBI
+  </span>
+
+  <h3>
+    {ultimoPbi !== undefined
+      ? `${formatoNumero(ultimoPbi)} %`
+      : "Sin datos"}
+  </h3>
+
+  <p>
+    Último valor registrado para el periodo{" "}
+    {periodoPbi || "no disponible"}.
+  </p>
+
+  {variacionPbi ? (
+    <>
+      <small>
+        Periodo anterior: {formatoNumero(variacionPbi.anterior)} %
+      </small>
+
+      <small>
+        Diferencia mensual:{" "}
+        {formatoNumero(variacionPbi.diferencia)} puntos porcentuales
+      </small>
+
+      <p>
+        {variacionPbi.diferencia > 0
+          ? "La tasa de crecimiento interanual aumentó respecto al mes anterior."
+          : variacionPbi.diferencia < 0
+            ? "La tasa de crecimiento interanual disminuyó respecto al mes anterior."
+            : "La tasa de crecimiento interanual se mantuvo respecto al mes anterior."}
+      </p>
+    </>
+  ) : (
+    <small>
+      Se necesitan al menos dos periodos para realizar la comparación.
+    </small>
+  )}
+</article>
+
 
           {/* ANÁLISIS MEF */}
           <article className="analysis-card">
@@ -507,14 +655,13 @@ function App() {
             <div>
               <h3>Banco Central de Reserva del Perú</h3>
               <p>
-                Consulta de indicadores de tipo de cambio e inflación.
+                Consulta de indicadores de tipo de cambio, inflación y PBI.
               </p>
 
               <span className="service-status">
                 {cargando
                   ? "Consultando..."
-                  : errores.includes("Tipo de cambio") ||
-                    errores.includes("Inflación")
+                  : errores.length > 0
                     ? "Revisar conexión"
                     : "Consulta completada"}
               </span>

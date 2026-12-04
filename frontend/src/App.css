@@ -600,3 +600,155 @@ footer span {
     width: 100%;
   }
 }
+
+
+/* ==================================
+   MEJORAS VISUALES MACRODATA PERÚ
+================================== */
+
+/* Cuatro tarjetas principales */
+.indicators {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.indicator-card {
+  transition: transform .25s ease, box-shadow .25s ease;
+}
+
+.indicator-card:hover,
+.chart-card:hover,
+.analysis-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 10px 25px #17203312;
+}
+
+/* Tres gráficos estadísticos */
+.charts-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px;
+}
+
+.chart-card {
+  overflow: hidden;
+  transition: transform .25s ease, box-shadow .25s ease;
+}
+
+.chart-card h3 {
+  color: #263b58;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.chart-card p {
+  line-height: 1.6;
+}
+
+.chart-card .recharts-cartesian-grid-horizontal line {
+  stroke: #e9eef5;
+}
+
+.chart-card .recharts-text {
+  fill: #7b8798;
+}
+
+.chart-card .recharts-default-tooltip {
+  border: 1px solid #e1e8f0 !important;
+  border-radius: 10px !important;
+  box-shadow: 0 5px 18px #17203315 !important;
+}
+
+.chart-card .recharts-legend-item-text {
+  color: #52647a !important;
+  font-size: 11px;
+}
+
+/* Indicador nuevo del PBI */
+.pbi-color {
+  background: #e4f8ef;
+  color: #159b79;
+}
+
+/* Adaptación para pantallas medianas */
+@media (max-width: 1100px) {
+  .indicators {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .charts-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Adaptación para celulares */
+@media (max-width: 700px) {
+  .indicators,
+  .charts-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+
+/* =========================================
+   DISTRIBUCIÓN MEJORADA - MACRODATA PERÚ
+========================================= */
+
+/* Gráficas: tres columnas en pantallas grandes */
+.charts-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 22px;
+  width: 100%;
+  margin-bottom: 32px;
+}
+
+.chart-card {
+  min-width: 0;
+  padding: 22px;
+  border-radius: 14px;
+  background: #ffffff;
+  border: 1px solid #e7ebf1;
+  box-shadow: 0 4px 15px #17203308;
+}
+
+/* Análisis: cuatro tarjetas en una fila */
+.analysis-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+  width: 100%;
+  margin-bottom: 32px;
+}
+
+.analysis-card {
+  min-width: 0;
+  padding: 22px 18px;
+  border-radius: 14px;
+  background: #ffffff;
+  border: 1px solid #e7ebf1;
+  box-shadow: 0 4px 15px #17203308;
+}
+
+/* Mejor aprovechamiento del contenido */
+.main-content {
+  width: auto;
+  max-width: none;
+}
+
+/* Pantallas medianas */
+@media (max-width: 1100px) {
+  .charts-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .analysis-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Celulares */
+@media (max-width: 700px) {
+  .charts-grid,
+  .analysis-grid {
+    grid-template-columns: 1fr;
+  }
+}
