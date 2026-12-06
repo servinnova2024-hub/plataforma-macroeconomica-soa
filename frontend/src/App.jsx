@@ -45,6 +45,12 @@ function App() {
   const [inflacion, setInflacion] = useState(null);
   const [pbi, setPbi] = useState(null);
   const [gastos, setGastos] = useState([]);
+    // Estados del inicio de sesión.
+  const [autenticado, setAutenticado] = useState(false);
+  const [usuario, setUsuario] = useState("");
+  const [contrasena, setContrasena] = useState("");
+  const [errorLogin, setErrorLogin] = useState("");
+  const [cargandoLogin, setCargandoLogin] = useState(false);
 
   const [cargando, setCargando] = useState(true);
   const [errores, setErrores] = useState([]);
@@ -53,7 +59,8 @@ function App() {
   const [departamento, setDepartamento] = useState("AREQUIPA");
   const [cargandoMef, setCargandoMef] = useState(false);
   const [errorMef, setErrorMef] = useState("");
-
+  // Filtro temporal aplicado a los gráficos del BCRP.
+  const [periodoSeleccionado, setPeriodoSeleccionado] = useState("12");
   // Consulta los tres servicios del BCRP.
   useEffect(() => {
     async function cargarDatos() {
@@ -174,10 +181,72 @@ function App() {
   const variacionInflacion = calcularVariacion(datosInflacion);
   const variacionPbi = calcularVariacion(datosPbi);
 
-  // Se muestran los últimos 24 periodos disponibles.
-  const registrosGraficoTipoCambio = datosTipoCambio.slice(-24);
-  const registrosGraficoInflacion = datosInflacion.slice(-24);
-  const registrosGraficoPbi = datosPbi.slice(-24);
+  // Filtra las series históricas según el periodo seleccionado.
+const filtrarPorPeriodo = (serie) => {
+  if (periodoSeleccionado === "todo" || serie.length === 0) {
+    return serie;
+  }
+
+  const meses = Number(periodoSeleccionado);
+  const ultimoRegistro = serie[serie.length - 1];
+  const fechaFinal = interpretarPeriodo(ultimoRegistro.periodo);
+
+  if (fechaFinal) {
+    const fechaLimite = new Date(fechaFinal);
+    fechaLimite.setMonth(fechaLimite.getMonth() - meses);
+
+    const filtrados = serie.filter((registro) => {
+      const fecha = interpretarPeriodo(registro.periodo);
+      return fecha ? fecha >= fechaLimite : false;
+    });
+
+    if (filtrados.length > 0) return filtrados;
+  }
+
+  // Alternativa para series con periodos cuyo formato no es reconocible.
+  const cantidadRegistros = meses === 12 ? 12 : meses === 36 ? 36 : 60;
+  return serie.slice(-cantidadRegistros);
+};
+
+function interpretarPeriodo(periodo) {
+  if (!periodo) return null;
+
+  const texto = String(periodo).trim();
+
+  // Formatos habituales: YYYY-MM-DD, YYYY-MM, YYYY/MM y YYYY.
+  let coincidencia = texto.match(/(\d{4})[-/]([01]?\d)(?:[-/]([0-3]?\d))?/);
+
+  if (coincidencia) {
+    const anio = Number(coincidencia[1]);
+    const mes = Number(coincidencia[2]);
+    const dia = Number(coincidencia[3] || 1);
+
+    if (mes >= 1 && mes <= 12 && dia >= 1 && dia <= 31) {
+      return new Date(anio, mes - 1, dia);
+    }
+  }
+
+  coincidencia = texto.match(/(\d{4})/);
+
+  if (coincidencia) {
+    return new Date(Number(coincidencia[1]), 0, 1);
+  }
+
+  return null;
+}
+
+const registrosGraficoTipoCambio = filtrarPorPeriodo(datosTipoCambio);
+const registrosGraficoInflacion = filtrarPorPeriodo(datosInflacion);
+const registrosGraficoPbi = filtrarPorPeriodo(datosPbi);
+
+const etiquetaPeriodo =
+  periodoSeleccionado === "todo"
+    ? "TODO EL HISTORIAL"
+    : periodoSeleccionado === "12"
+      ? "ÚLTIMOS 12 MESES"
+      : periodoSeleccionado === "36"
+        ? "ÚLTIMOS 3 AÑOS"
+        : "ÚLTIMOS 5 AÑOS";
 
   // Formato de números.
   const formatoNumero = (numero) =>
@@ -208,6 +277,199 @@ function App() {
       fontSize: "12px",
     },
   };
+
+
+  // Valida las credenciales mediante el backend Spring Boot.
+  const handleLogin = async (e) => {
+    e.preventDefault();
+    setErrorLogin("");
+    setCargandoLogin(true);
+
+    try {
+      const respuesta = await fetch(`${API}/api/auth/login`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          usuario,
+          contrasena,
+        }),
+      });
+
+      const datos = await respuesta.json();
+
+      if (!respuesta.ok) {
+        throw new Error(datos.mensaje || "Credenciales incorrectas");
+      }
+
+      setAutenticado(true);
+      setUsuario("");
+      setContrasena("");
+    } catch (error) {
+      setErrorLogin(
+        error.message || "No se pudo conectar con el servidor"
+      );
+    } finally {
+      setCargandoLogin(false);
+    }
+  };
+
+
+  // Cierra la sesión y limpia los campos de acceso.
+  const handleLogout = () => {
+    setAutenticado(false);
+    setUsuario("");
+    setContrasena("");
+    setErrorLogin("");
+  };
+
+  // Pantalla de inicio de sesión.
+  if (!autenticado) {
+    return (
+      <div className="login-page">
+        <section className="login-brand-panel">
+          <div className="login-brand">
+            <div className="login-logo">
+              <span>M</span>
+              <div className="login-logo-bars">
+                <i></i>
+                <i></i>
+                <i></i>
+              </div>
+            </div>
+
+            <div>
+              <h2>MACRODATA</h2>
+              <span>PERÚ</span>
+            </div>
+          </div>
+
+          <div className="login-presentation">
+            <span className="login-tag">
+              PLATAFORMA DE INTELIGENCIA ECONÓMICA
+            </span>
+
+            <h1>
+              Analiza.
+              <br />
+              Comprende.
+              <br />
+              <span>Decide.</span>
+            </h1>
+
+            <p>
+              Información macroeconómica y análisis de inversión
+              pública del Perú en una sola plataforma.
+            </p>
+
+            <div className="login-visual">
+              <div className="visual-top">
+                <span>ANÁLISIS ECONÓMICO</span>
+                <span className="visual-status">● DATOS</span>
+              </div>
+
+              <div className="visual-chart">
+                <div className="visual-bars">
+                  <i></i>
+                  <i></i>
+                  <i></i>
+                  <i></i>
+                  <i></i>
+                  <i></i>
+                  <i></i>
+                  <i></i>
+                </div>
+                <div className="visual-line"></div>
+              </div>
+
+              <div className="visual-footer">
+                <span>Indicadores BCRP</span>
+                <span>Inversión pública MEF</span>
+              </div>
+            </div>
+          </div>
+
+          <div className="login-brand-footer">
+            MACRODATA PERÚ · INFORMACIÓN PARA DECISIONES
+          </div>
+        </section>
+
+        <section className="login-form-panel">
+          <div className="login-form-container">
+            <div className="login-mobile-brand">
+              <div className="login-logo">
+                <span>M</span>
+                <div className="login-logo-bars">
+                  <i></i>
+                  <i></i>
+                  <i></i>
+                </div>
+              </div>
+              <strong>MACRODATA PERÚ</strong>
+            </div>
+
+            <div className="login-heading">
+              <span>BIENVENIDO</span>
+              <h2>Inicia sesión</h2>
+              <p>
+                Ingresa tus credenciales para acceder a la plataforma.
+              </p>
+            </div>
+
+            <form className="login-form" onSubmit={handleLogin}>
+              <label htmlFor="login-usuario">Usuario</label>
+              <input
+                id="login-usuario"
+                type="text"
+                placeholder="Ingresa tu usuario"
+                value={usuario}
+                onChange={(e) => setUsuario(e.target.value)}
+                autoComplete="username"
+                required
+              />
+
+              <label htmlFor="login-contrasena">Contraseña</label>
+              <input
+                id="login-contrasena"
+                type="password"
+                placeholder="Ingresa tu contraseña"
+                value={contrasena}
+                onChange={(e) => setContrasena(e.target.value)}
+                autoComplete="current-password"
+                required
+              />
+
+              {errorLogin && (
+                <div className="login-error">
+                  {errorLogin}
+                </div>
+              )}
+
+              <button
+                type="submit"
+                className="login-button"
+                disabled={cargandoLogin}
+              >
+                {cargandoLogin ? "Verificando..." : "Iniciar sesión"}
+              </button>
+            </form>
+
+            <div className="login-security">
+              <span>🔒</span>
+              Acceso mediante autenticación de usuario
+            </div>
+
+            <div className="login-copyright">
+              © 2026 MACRODATA PERÚ
+              <br />
+              Plataforma de análisis macroeconómico
+            </div>
+          </div>
+        </section>
+      </div>
+    );
+  }
 
   return (
     <div className="app">
@@ -242,13 +504,26 @@ function App() {
           <a className="nav-link" href="#mef">
             ▤ Inversión pública
           </a>
+        
         </nav>
 
+        <button
+          className="logout-button"
+          onClick={handleLogout}
+          type="button"
+        >
+          <span>↪</span>
+          Cerrar sesión
+        </button>
+
+         
         <div className="sidebar-footer">
           <span className="status-dot"></span>
           Sistema de información
           <small>Datos del BCRP y MEF</small>
         </div>
+      
+
       </aside>
 
       {/* CONTENIDO PRINCIPAL */}
@@ -371,7 +646,20 @@ function App() {
               Evolución histórica según las series recibidas del BCRP.
             </p>
           </div>
-          <span className="source-tag">ÚLTIMOS 24 PERIODOS</span>
+          <div className="period-filter">
+  <label htmlFor="periodo-graficos">Periodo de consulta:</label>
+
+  <select
+    id="periodo-graficos"
+    value={periodoSeleccionado}
+    onChange={(e) => setPeriodoSeleccionado(e.target.value)}
+  >
+    <option value="12">Últimos 12 meses</option>
+    <option value="36">Últimos 3 años</option>
+    <option value="60">Últimos 5 años</option>
+    <option value="todo">Todo el historial</option>
+  </select>
+</div>
         </section>
 
         <section className="charts-grid">

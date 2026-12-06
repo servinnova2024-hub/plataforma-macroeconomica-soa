@@ -752,3 +752,489 @@ footer span {
     grid-template-columns: 1fr;
   }
 }
+
+
+/* =========================================
+   LOGIN - MACRODATA PERÚ
+========================================= */
+
+.login-page {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  background: #f7f9fc;
+  font-family: inherit;
+}
+
+/* PANEL IZQUIERDO */
+
+.login-brand-panel {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 48px 7%;
+  color: #ffffff;
+  background:
+    radial-gradient(circle at 80% 20%, rgba(28, 116, 220, 0.35), transparent 35%),
+    linear-gradient(145deg, #071b35 0%, #0b2d55 55%, #10477a 100%);
+}
+
+.login-brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  position: relative;
+  z-index: 2;
+}
+
+.login-logo {
+  width: 52px;
+  height: 52px;
+  border-radius: 15px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  background: linear-gradient(135deg, #ffffff, #c9e5ff);
+  color: #0b2d55;
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.18);
+}
+
+.login-logo > span {
+  font-size: 29px;
+  font-weight: 900;
+}
+
+.login-logo-bars {
+  position: absolute;
+  right: 7px;
+  bottom: 8px;
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+}
+
+.login-logo-bars i {
+  width: 3px;
+  height: 7px;
+  border-radius: 2px;
+  background: #1685e8;
+}
+
+.login-logo-bars i:nth-child(2) {
+  height: 11px;
+}
+
+.login-logo-bars i:nth-child(3) {
+  height: 15px;
+}
+
+.login-brand h2 {
+  margin: 0;
+  font-size: 21px;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+
+.login-brand > div:last-child > span {
+  display: block;
+  margin-top: 3px;
+  color: #8ecaff;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 4px;
+}
+
+.login-presentation {
+  max-width: 610px;
+  position: relative;
+  z-index: 2;
+  margin: 55px 0;
+}
+
+.login-tag {
+  display: inline-block;
+  padding: 9px 13px;
+  border: 1px solid rgba(142, 202, 255, 0.35);
+  border-radius: 30px;
+  color: #a8d6ff;
+  background: rgba(255, 255, 255, 0.06);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+}
+
+.login-presentation h1 {
+  margin: 27px 0 18px;
+  font-size: clamp(42px, 5vw, 65px);
+  line-height: 1.08;
+  font-weight: 800;
+  letter-spacing: -2px;
+}
+
+.login-presentation h1 span {
+  color: #54b5ff;
+}
+
+.login-presentation > p {
+  max-width: 460px;
+  color: #c3d5e9;
+  font-size: 15px;
+  line-height: 1.8;
+}
+
+/* GRÁFICO DECORATIVO */
+
+.login-visual {
+  max-width: 480px;
+  margin-top: 35px;
+  padding: 19px 22px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.07);
+  backdrop-filter: blur(10px);
+}
+
+.visual-top,
+.visual-footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  color: #c6d9ed;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+.visual-status {
+  color: #69e2b0;
+}
+
+.visual-chart {
+  height: 105px;
+  position: relative;
+  margin: 17px 0 10px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+  background: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent 25px,
+    rgba(255, 255, 255, 0.08) 26px
+  );
+}
+
+.visual-bars {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-around;
+  gap: 9px;
+}
+
+.visual-bars i {
+  width: 7%;
+  height: 35%;
+  border-radius: 5px 5px 0 0;
+  background: linear-gradient(to top, #1474ca, #64c4ff);
+}
+
+.visual-bars i:nth-child(2) { height: 52%; }
+.visual-bars i:nth-child(3) { height: 43%; }
+.visual-bars i:nth-child(4) { height: 68%; }
+.visual-bars i:nth-child(5) { height: 59%; }
+.visual-bars i:nth-child(6) { height: 78%; }
+.visual-bars i:nth-child(7) { height: 66%; }
+.visual-bars i:nth-child(8) { height: 94%; }
+
+.visual-line {
+  position: absolute;
+  left: 4%;
+  right: 4%;
+  top: 37%;
+  height: 2px;
+  transform: rotate(-8deg);
+  background: #70e2bd;
+  box-shadow: 0 0 10px rgba(112, 226, 189, 0.5);
+}
+
+.visual-footer {
+  color: #a8c4df;
+  font-size: 9px;
+}
+
+.login-brand-footer {
+  position: relative;
+  z-index: 2;
+  color: #8daac7;
+  font-size: 10px;
+  letter-spacing: 1.2px;
+}
+
+/* PANEL DERECHO */
+
+.login-form-panel {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 45px;
+  background: #f7f9fc;
+}
+
+.login-form-container {
+  width: 100%;
+  max-width: 390px;
+}
+
+.login-mobile-brand {
+  display: none;
+}
+
+.login-heading {
+  margin-bottom: 35px;
+}
+
+.login-heading > span {
+  color: #1685e8;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+
+.login-heading h2 {
+  margin: 12px 0;
+  color: #102b49;
+  font-size: 34px;
+  font-weight: 800;
+  letter-spacing: -1px;
+}
+
+.login-heading p {
+  margin: 0;
+  color: #718096;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+/* FORMULARIO */
+
+.login-form {
+  display: flex;
+  flex-direction: column;
+}
+
+.login-form label {
+  margin: 0 0 9px;
+  color: #243b53;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.login-form input {
+  width: 100%;
+  box-sizing: border-box;
+  height: 51px;
+  margin-bottom: 23px;
+  padding: 0 15px;
+  border: 1px solid #dce4ed;
+  border-radius: 9px;
+  outline: none;
+  background: #ffffff;
+  color: #19334f;
+  font-size: 14px;
+  transition: 0.2s ease;
+}
+
+.login-form input::placeholder {
+  color: #a0aec0;
+}
+
+.login-form input:focus {
+  border-color: #1685e8;
+  box-shadow: 0 0 0 3px rgba(22, 133, 232, 0.12);
+}
+
+.login-button {
+  height: 52px;
+  margin-top: 5px;
+  border: none;
+  border-radius: 9px;
+  background: linear-gradient(100deg, #1266b5, #1685e8);
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 8px 18px rgba(22, 133, 232, 0.2);
+  transition: 0.2s ease;
+}
+
+.login-button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 11px 23px rgba(22, 133, 232, 0.3);
+}
+
+.login-button:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.login-error {
+  margin: -8px 0 16px;
+  padding: 11px 13px;
+  border: 1px solid #fecaca;
+  border-radius: 8px;
+  background: #fff1f2;
+  color: #b42318;
+  font-size: 12px;
+}
+
+.login-security {
+  margin-top: 25px;
+  color: #718096;
+  text-align: center;
+  font-size: 11px;
+}
+
+.login-security span {
+  margin-right: 5px;
+}
+
+.login-copyright {
+  margin-top: 65px;
+  color: #9aa8b8;
+  text-align: center;
+  font-size: 10px;
+  line-height: 1.9;
+}
+
+/* ADAPTACIÓN A CELULARES Y TABLETS */
+
+@media (max-width: 900px) {
+  .login-page {
+    grid-template-columns: 1fr;
+  }
+
+  .login-brand-panel {
+    min-height: 310px;
+    padding: 30px 7%;
+  }
+
+  .login-presentation {
+    margin: 35px 0 10px;
+  }
+
+  .login-presentation h1 {
+    font-size: 42px;
+  }
+
+  .login-visual {
+    display: none;
+  }
+
+  .login-brand-footer {
+    margin-top: 20px;
+  }
+
+  .login-form-panel {
+    padding: 45px 25px;
+  }
+
+  .login-mobile-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 35px;
+    color: #102b49;
+  }
+
+  .login-mobile-brand .login-logo {
+    width: 43px;
+    height: 43px;
+  }
+}
+
+@media (max-width: 480px) {
+  .login-brand-panel {
+    min-height: 280px;
+    padding: 25px;
+  }
+
+  .login-brand h2 {
+    font-size: 18px;
+  }
+
+  .login-presentation {
+    margin: 30px 0 5px;
+  }
+
+  .login-presentation h1 {
+    font-size: 36px;
+  }
+
+  .login-presentation > p {
+    font-size: 13px;
+  }
+
+  .login-tag {
+    font-size: 8px;
+  }
+
+  .login-form-panel {
+    padding: 35px 24px;
+  }
+
+  .login-heading h2 {
+    font-size: 29px;
+  }
+
+  .login-copyright {
+    margin-top: 45px;
+  }
+}
+
+/* FILTRO DE PERIODO PARA LOS GRAFICOS BCRP */
+.period-filter {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.period-filter label {
+  color: #52647a;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.period-filter select {
+  min-width: 180px;
+  padding: 10px 13px;
+  border: 1px solid #dce3eb;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #263b58;
+  font-size: 12px;
+  outline: none;
+  cursor: pointer;
+}
+
+.period-filter select:focus {
+  border-color: #2587ce;
+  box-shadow: 0 0 0 3px #2587ce20;
+}
+
+@media (max-width: 650px) {
+  .period-filter {
+    width: 100%;
+    justify-content: flex-start;
+  }
+
+  .period-filter select {
+    flex: 1;
+    min-width: 0;
+  }
+}

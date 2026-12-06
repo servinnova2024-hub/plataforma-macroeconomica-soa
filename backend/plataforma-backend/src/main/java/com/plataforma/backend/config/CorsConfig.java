@@ -20,7 +20,7 @@ public class CorsConfig {
                                 "http://localhost:5173",
                                 "http://localhost:5174"
                         )
-                        .allowedMethods("GET", "OPTIONS")
+                        .allowedMethods("GET", "POST", "OPTIONS")
                         .allowedHeaders("*");
             }
         };
